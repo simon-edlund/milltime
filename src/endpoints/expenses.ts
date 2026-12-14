@@ -12,7 +12,7 @@ const RawExpenseSchema = z
     expensetypename: z.string(),
     projectid: z.string(),
     projectname: z.string(),
-    projectnr: z.string(),
+    projectnr: z.string().nullish().transform((value) => value ?? ""),
     foreignexpenseamt: z.number(),
     foreignexpensevat: z.number(),
     currencycode: z.string(),

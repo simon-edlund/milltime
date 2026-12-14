@@ -10,6 +10,7 @@ import {
   reportTime,
   updateTimeRow,
 } from "../../src/endpoints/time.ts";
+import { RawTimeRowSchema } from "../../src/endpoints/time-row.ts";
 
 const createFixture = loadFixture("time-create");
 const calendarFixture = loadFixture("calendar-week-before-note");
@@ -37,6 +38,18 @@ function withoutKey(body: unknown, key: string): Record<string, unknown> {
 }
 
 describe("reportTime", () => {
+  it("normalizes missing project number and customer in saved rows", async () => {
+    const fixture = loadFixture("time-create");
+    const raw = rowsOf(fixture)[0];
+    raw.projectnr = null;
+    raw.customernames = null;
+
+    const parsed = RawTimeRowSchema.parse(raw);
+
+    assert.equal(parsed.projectnr, "");
+    assert.equal(parsed.customernames, "");
+  });
+
   it("sends the same body as the web UI for an activity from listProjects", async () => {
     const activity = await sampleActivity();
     const server = new FakeMilltime([serveFixture(calendarFixture), serveFixture(createFixture)], {

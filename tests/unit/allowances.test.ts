@@ -1,10 +1,23 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { FakeMilltime, filterOf, loadFixture, serveFixture } from "../support/fake-milltime.ts";
+import { FakeMilltime, filterOf, loadFixture, rowsOf, serveFixture } from "../support/fake-milltime.ts";
 import { listAllowances } from "../../src/endpoints/allowances.ts";
 import { listAllowanceProjects, listCountries } from "../../src/endpoints/reference.ts";
 
 describe("listAllowances", () => {
+  it("normalizes missing project number and customer to empty strings", async () => {
+    const fixture = loadFixture("allowance-list");
+    const project = rowsOf(fixture)[0].allowancedays[0].project;
+    project.projectnr = null;
+    project.customername = null;
+    const server = new FakeMilltime([serveFixture(fixture)]);
+
+    const [trip] = await listAllowances(server.createClient(), { from: "2026-10-01", to: "2026-10-31" });
+
+    assert.equal(trip.project.number, "");
+    assert.equal(trip.project.customer, "");
+  });
+
   it("lists trips overlapping the range, with departure and return as before/after flags", async () => {
     const server = new FakeMilltime([serveFixture(loadFixture("allowance-list"))]);
 
