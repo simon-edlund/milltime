@@ -4,6 +4,16 @@ import { FakeMilltime, filterOf, loadFixture, rowsOf, serveFixture } from "../su
 import { listExpenses } from "../../src/endpoints/expenses.ts";
 
 describe("listExpenses", () => {
+  it("normalizes a missing project number to an empty string", async () => {
+    const fixture = loadFixture("expenses-list");
+    rowsOf(fixture)[0].projectnr = null;
+    const server = new FakeMilltime([serveFixture(fixture)]);
+
+    const [expense] = await listExpenses(server.createClient(), { from: "2026-10-01", to: "2026-10-31" });
+
+    assert.equal(expense.project.number, "");
+  });
+
   it("sends the date filter and maps expenses", async () => {
     const fixture = loadFixture("expenses-list");
     const server = new FakeMilltime([serveFixture(fixture)]);

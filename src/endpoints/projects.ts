@@ -22,8 +22,8 @@ const RawProjectSchema = z
   .object({
     projectid: z.string(),
     projectname: z.string(),
-    projectnr: z.string(),
-    customernames: z.string(),
+    projectnr: z.string().nullish().transform((value) => value ?? ""),
+    customernames: z.string().nullish().transform((value) => value ?? ""),
     activities: z.array(RawActivitySchema),
   })
   .passthrough();

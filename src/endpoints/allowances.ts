@@ -68,7 +68,12 @@ export const RETURN = { before7pm: "18.00", after7pm: "20.00" };
 // ---------------------------------------------------------------------------
 
 const RawProjectSchema = z
-  .object({ projectid: z.string(), projectname: z.string(), projectnr: z.string(), customername: z.string() })
+  .object({
+    projectid: z.string(),
+    projectname: z.string(),
+    projectnr: z.string().nullish().transform((value) => value ?? ""),
+    customername: z.string().nullish().transform((value) => value ?? ""),
+  })
   .passthrough();
 
 const RawAllowanceDaySchema = z
